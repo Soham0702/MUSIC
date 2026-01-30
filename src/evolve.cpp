@@ -24,7 +24,7 @@
 
 using Util::hbarc;
 
-Evolve::Evolve(const EOS &eosIn, const InitData &DATA_in,
+Evolve::Evolve(const EOS &eosIn, InitData &DATA_in,
                std::shared_ptr<HydroSourceBase> hydro_source_ptr_in) :
     eos(eosIn), DATA(DATA_in),
     grid_info(DATA_in, eosIn), advance(eosIn, DATA_in, hydro_source_ptr_in) {
@@ -57,7 +57,9 @@ int Evolve::EvolveIt(SCGrid &arena_prev, SCGrid &arena_current,
     // main loop starts ...
     int    itmax = DATA.nt;
     double tau0  = DATA.tau0;
-    double dt    = DATA.delta_tau;
+///************************************************************************************************
+    double dt    = (DATA.var_dtau == 0) ? DATA.delta_tau : DATA.dtau_slow;
+///************************************************************************************************
 
     double tau;
     int iFreezeStart = 0;
@@ -93,7 +95,14 @@ int Evolve::EvolveIt(SCGrid &arena_prev, SCGrid &arena_current,
     double eps_max_cur = -1.;
     const double max_allowed_e_increase_factor = 2.;
     for (it = 0; it <= itmax; it++) {
-        tau = tau0 + dt*it;
+
+        if(DATA.var_dtau==1) {
+            if (tau > (DATA.slow_end+ tau0))
+                dt=DATA.delta_tau;
+            tau = tau0 + dt*it;
+
+        } else
+            tau = tau0 + dt*it;
 
         if (hydro_source_terms_ptr) {
             hydro_source_terms_ptr->prepare_list_for_current_tau_frame(tau);

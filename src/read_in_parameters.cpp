@@ -16,6 +16,47 @@ InitData read_in_parameters(std::string input_file) {
     // this function reads in parameters
     string tempinput;
 
+//=================================================================================
+// TEST  pi fix
+//=================================================================================
+    // this switches the pi/PI components to multiply with a factor initially
+    int temp_norm_dissi = 0;
+    tempinput = Util::StringFind4(input_file, "norm_dissi");
+    if(tempinput != "empty") istringstream ( tempinput ) >> temp_norm_dissi;
+    parameter_list.norm_dissi = temp_norm_dissi;
+
+    // How fast it falls of
+    double temp_eta_dissi_fall = 0;
+    tempinput = Util::StringFind4(input_file, "eta_dissi_fall");
+    if(tempinput != "empty") istringstream ( tempinput ) >> temp_eta_dissi_fall;
+    parameter_list.eta_dissi_fall = temp_eta_dissi_fall;
+//=================================================================================
+//=================================================================================
+
+
+//=================================================================================
+// TEST  time fix
+//=================================================================================
+    // Switches to variable time step for some time steps
+    int temp_var_dtau = 0;
+    tempinput = Util::StringFind4(input_file, "var_dtau");
+    if(tempinput != "empty") istringstream ( tempinput ) >> temp_var_dtau;
+    parameter_list.var_dtau = temp_var_dtau;
+
+    // dtau step size for slow part
+    double temp_dtau_slow = 0;
+    tempinput = Util::StringFind4(input_file, "dtau_slow");
+    if(tempinput != "empty") istringstream ( tempinput ) >> temp_dtau_slow;
+    parameter_list.dtau_slow = temp_dtau_slow;
+
+    // end of the slow steps
+    double temp_slow_end = 0;
+    tempinput = Util::StringFind4(input_file, "slow_end");
+    if(tempinput != "empty") istringstream ( tempinput ) >> temp_slow_end;
+    parameter_list.slow_end = temp_slow_end;
+//=================================================================================
+//=================================================================================
+
     // echo_level controls the mount of
     // warning message output during the evolution
     double temp_echo_level = 9;
@@ -366,7 +407,11 @@ InitData read_in_parameters(std::string input_file) {
     if (tempinput != "empty")
         istringstream(tempinput) >> tempdelta_tau;
     parameter_list.delta_tau = tempdelta_tau;
-    music_message << " DeltaTau = " << parameter_list.delta_tau << " fm";
+    
+    if(parameter_list.var_dtau ==0)
+        music_message << " DeltaTau = " << parameter_list.delta_tau << " fm";
+    else
+        music_message << " DeltaTau = " << parameter_list.delta_tau << " fm  and "<<parameter_list.dtau_slow << " fm";
     music_message.flush("info");
 
     // output_evolution_data:
@@ -397,8 +442,13 @@ InitData read_in_parameters(std::string input_file) {
     parameter_list.output_outofequilibriumsize = (
                                         temp_output_outofequilibriumsize);
 
-    parameter_list.nt = static_cast<int>(
-            parameter_list.tau_size/(parameter_list.delta_tau) + 0.5);
+    if(parameter_list.var_dtau ==0)
+        parameter_list.nt = static_cast<int>(
+                parameter_list.tau_size/(parameter_list.delta_tau) + 0.5);
+    else
+        parameter_list.nt = static_cast<int>( (parameter_list.slow_end /(parameter_list.dtau_slow)) 
+                                                +((parameter_list.tau_size-parameter_list.slow_end)  /(parameter_list.delta_tau)) 
+                                                    + 0.5);
     music_message << "read_in_parameters: Time step size = "
                   << parameter_list.delta_tau;
     music_message.flush("info");

@@ -652,6 +652,10 @@ void Init::initial_IPGlasma_XY_with_pi(int ieta, SCGrid &arena_prev,
     double eta = (DATA.delta_eta)*(ieta) - (DATA.eta_size)/2.0;
     double eta_envelop_ed = eta_profile_plateau(eta, DATA.eta_flat/2.0,
                                                 DATA.eta_fall_off);
+    double eta_envelop_dissi =0.;
+    if(DATA.norm_dissi == 1)
+        eta_envelop_dissi = eta_profile_plateau(eta, DATA.eta_flat/2.0, DATA.eta_dissi_fall);
+
     int entropy_flag = DATA.initializeEntropy;
     for (int ix = 0; ix < nx; ix++) {
         for (int iy = 0; iy< ny; iy++) {
@@ -684,19 +688,36 @@ void Init::initial_IPGlasma_XY_with_pi(int ieta, SCGrid &arena_prev,
             }
 
             if (DATA.Initial_profile == 9 || DATA.Initial_profile == 93) {
-                arena_current(ix, iy, ieta).Wmunu[0] = temp_profile_pitautau[idx];
-                arena_current(ix, iy, ieta).Wmunu[1] = temp_profile_pitaux[idx];
-                arena_current(ix, iy, ieta).Wmunu[2] = temp_profile_pitauy[idx];
-                arena_current(ix, iy, ieta).Wmunu[3] = temp_profile_pitaueta[idx];
-                arena_current(ix, iy, ieta).Wmunu[4] = temp_profile_pixx[idx];
-                arena_current(ix, iy, ieta).Wmunu[5] = temp_profile_pixy[idx];
-                arena_current(ix, iy, ieta).Wmunu[6] = temp_profile_pixeta[idx];
-                arena_current(ix, iy, ieta).Wmunu[7] = temp_profile_piyy[idx];
-                arena_current(ix, iy, ieta).Wmunu[8] = temp_profile_piyeta[idx];
-                arena_current(ix, iy, ieta).Wmunu[9] = temp_profile_pietaeta[idx];
+                if(DATA.norm_dissi ==1) {
+                    arena_current(ix, iy, ieta).Wmunu[0] = temp_profile_pitautau[idx] *eta_envelop_dissi;
+                    arena_current(ix, iy, ieta).Wmunu[1] = temp_profile_pitaux[idx]   *eta_envelop_dissi;
+                    arena_current(ix, iy, ieta).Wmunu[2] = temp_profile_pitauy[idx]   *eta_envelop_dissi;
+                    arena_current(ix, iy, ieta).Wmunu[3] = temp_profile_pitaueta[idx] *eta_envelop_dissi;
+                    arena_current(ix, iy, ieta).Wmunu[4] = temp_profile_pixx[idx]     *eta_envelop_dissi;
+                    arena_current(ix, iy, ieta).Wmunu[5] = temp_profile_pixy[idx]     *eta_envelop_dissi;
+                    arena_current(ix, iy, ieta).Wmunu[6] = temp_profile_pixeta[idx]   *eta_envelop_dissi;
+                    arena_current(ix, iy, ieta).Wmunu[7] = temp_profile_piyy[idx]     *eta_envelop_dissi;
+                    arena_current(ix, iy, ieta).Wmunu[8] = temp_profile_piyeta[idx]   *eta_envelop_dissi;
+                    arena_current(ix, iy, ieta).Wmunu[9] = temp_profile_pietaeta[idx] *eta_envelop_dissi;
+                } else {
+                    arena_current(ix, iy, ieta).Wmunu[0] = temp_profile_pitautau[idx];
+                    arena_current(ix, iy, ieta).Wmunu[1] = temp_profile_pitaux[idx];
+                    arena_current(ix, iy, ieta).Wmunu[2] = temp_profile_pitauy[idx];
+                    arena_current(ix, iy, ieta).Wmunu[3] = temp_profile_pitaueta[idx];
+                    arena_current(ix, iy, ieta).Wmunu[4] = temp_profile_pixx[idx];
+                    arena_current(ix, iy, ieta).Wmunu[5] = temp_profile_pixy[idx];
+                    arena_current(ix, iy, ieta).Wmunu[6] = temp_profile_pixeta[idx];
+                    arena_current(ix, iy, ieta).Wmunu[7] = temp_profile_piyy[idx];
+                    arena_current(ix, iy, ieta).Wmunu[8] = temp_profile_piyeta[idx];
+                    arena_current(ix, iy, ieta).Wmunu[9] = temp_profile_pietaeta[idx];
+
+                }
 
                 if (DATA.Initial_profile == 9) {
                     double pressure = eos.get_pressure(epsilon, rhob);
+                    if(DATA.norm_dissi ==1) 
+                        arena_current(ix, iy, ieta).pi_b = (epsilon/3. - pressure) *eta_envelop_dissi;
+                    else
                     arena_current(ix, iy, ieta).pi_b = epsilon/3. - pressure;
                 }
             }

@@ -17,7 +17,11 @@ typedef struct init_data {
         { 0,1,0,0},
         { 0,0,1,0},
         { 0,0,0,1}}};
+//^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    int norm_dissi;    double eta_dissi_fall;
 
+    int var_dtau;    double dtau_slow;    double slow_end;
+//^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     int echo_level;
 
     int mode;               //!< 1: do everything;
